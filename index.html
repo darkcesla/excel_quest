@@ -123,7 +123,7 @@ LEFT:(s,n=1)=>String(s).slice(0,n),RIGHT:(s,n=1)=>n?String(s).slice(-n):"",MID:(
 CONCATENATE:(...a)=>a.flatMap(flat).join(""),LARGE:(r,k)=>nums([r]).sort((a,b)=>b-a)[k-1],SMALL:(r,k)=>nums([r]).sort((a,b)=>a-b)[k-1],RANK:(x,r)=>nums([r]).filter(v=>v>x).length+1};
 F.CONCAT=F.CONCATENATE;
 Object.assign(F,{COUNTBLANK:(...a)=>a.flatMap(flat).filter(v=>v==="").length,IFS:(...a)=>{for(let i=0;i<a.length;i+=2)if(a[i])return a[i+1];throw"#N/A"},HLOOKUP:(k,t,r)=>{const i=t[0].findIndex(v=>eq(v,k));if(i<0)throw"#N/A";return t[r-1][i]},XLOOKUP:(k,a,r,nf)=>{const i=flat(a).findIndex(v=>eq(v,k));if(i<0){if(nf!==undefined)return nf;throw"#N/A"}return flat(r)[i]},TEXTJOIN:(d,ig,...a)=>a.flatMap(flat).filter(v=>!ig||v!=="").join(d),FIND:(a,b,s=1)=>{const i=String(b).indexOf(a,s-1);if(i<0)throw"#VALUE!";return i+1},SUBSTITUTE:(t,a,b)=>String(t).split(a).join(b),PROPER:s=>String(s).toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()),TODAY:()=>new Date().toLocaleDateString("id-ID"),DATE:(y,m,d)=>new Date(y,m-1,d).toLocaleDateString("id-ID")});
-function compile(src){let s=src.trim();if(s[0]!=="=")throw"Eits, rumus Excel harus diawali tanda = dulu. Tambahin = di paling depan ya.";s=s.slice(1);
+function compile(src){let s=src.trim();if(s[0]!=="=")throw"Rumus Excel harus diawali tanda = dulu. Tambahin = di paling depan ya.";s=s.slice(1);
 const re=/\s+|"(?:[^"]|"")*"|\$?[A-Z]{1,2}\$?\d+(?::\$?[A-Z]{1,2}\$?\d+)?(?![\w(])|[A-Z][A-Z0-9.]*(?=\()|TRUE|FALSE|\d+(?:\.\d+)?%?|<>|<=|>=|[=<>&^;,()+\-*\/]/giy;
 let i=0,o="";while(i<s.length){re.lastIndex=i;const m=re.exec(s);if(!m)throw"Gw nemu karakter aneh nih: "+s[i];const t=m[0],u=t.toUpperCase();i+=t.length;
 if(/^\s/.test(t))o+=" ";else if(t[0]==='"')o+=JSON.stringify(t.slice(1,-1).replace(/""/g,'"'));
@@ -247,7 +247,7 @@ say("#fb",idx===1?OPEN[0]:pick(OPEN.slice(1)));if(!matchMedia("(pointer:coarse)"
 function finish(){active=false;$("#wn").classList.add("hide");$("#play").classList.add("hide");$("#fin").classList.remove("hide");$("#fm").textContent="Sesi kelar! Lu udah ngerjain "+(done?idx:idx-1)+" soal. Mayan lah."}
 function check(){if(done)return;const f=$("#f").value;let v;
 try{v=evalF(f,sheet)}catch(e){shake($("#f"));return say("#fb",typeof e==="string"?e:"Sintaks rumusnya masih salah. Cek lagi kurung, koma, sama tanda kutipnya.","bad")}
-if(!/[A-Z]\d/i.test(f))return say("#fb","Eits, jangan ngetik angkanya langsung. Pake alamat sel kayak B2:B9, biar rumusnya hidup.","warn");
+if(!/[A-Z]\d/i.test(f))return say("#fb","Woyy, jangan ngetik angkanya langsung. Pake alamat sel kayak B2:B9, biar rumusnya hidup.","warn");
 if(same(v,cur.exp)){done=true;popit($("#gr").querySelector(".ans"));say("#fb","Boleh juga.","ok");$("#wf").textContent="Rumus lu bener. Contoh rumusnya: "+cur.sol;$("#wgo").textContent=total&&idx>=total?"Selesai":"Lanjut";$("#wn").classList.remove("hide");const b=$("#nx");b.textContent=$("#wgo").textContent;b.classList.remove("hide")}
 else{tries++;shake($("#f"));say("#fb","Belum pas nih. Rumus lu ngasih hasil "+fmtv(v)+". Coba cek lagi rentang, kriteria, atau fungsinya."+(tries>1?" Kalo mentok, pencet Petunjuk.":""),"bad")}}
 $("#ck").onclick=check;$("#f").addEventListener("keydown",e=>{if(e.key==="Enter")done?next():check()});$("#f").addEventListener("input",()=>live($("#f").value,$("#gr"),sheet,$("#pv")));
